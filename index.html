@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Quiz Website</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background-color: #f4f6f9;
+        }
+
+        .quiz-container {
+            width: 650px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+            margin-top: 40px;
+        }
+
+        #timer {
+            font-size: 22px;
+            text-align: center;
+            color: darkblue;
+            margin-bottom: 10px;
+        }
+
+        #counter, #totalQ {
+            text-align: center;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .question {
+            font-size: 20px;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        .option {
+            display: block;
+            background: #e7ecf3;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .option:hover {
+            background: #d0d8e8;
+        }
+
+        .correct {
+            background: green;
+            color: white;
+        }
+
+        .wrong {
+            background: red;
+            color: white;
+        }
+
+        #explanation {
+            background: #fff3cd;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .buttons {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        button {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            background: darkblue;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="quiz-container">
+    <div id="timer">Time: 00:00</div>
+    <div id="counter"></div>
+    <div id="totalQ"></div>
+
+    <div class="question" id="question"></div>
+    <div id="options"></div>
+    <div id="explanation"></div>
+
+    <div class="buttons">
+        <button onclick="prevQuestion()">Previous</button>
+        <button onclick="nextQuestion()">Next</button>
+        <button onclick="submitQuiz()">Submit</button>
+    </div>
+</div>
+
+<script>
+
+let quiz = [
+
+{
+q: "According to PAF Act, definitions of terms are given in:",
+options: ["Section 2", "Section 3", "Section 4", "Section 5"],
+answer: 2,
+exp: "Section 4 of the PAF Act defines various legal terms used in the Act."
+},
+{
+q: "Desired learning objective of Chapter 2 is to:",
+options: ["Understand military weapons", "Understand legal terms", "Learn flying", "Learn navigation"],
+answer: 1,
+exp: "The main objective of Chapter 2 is to understand meanings and definitions of legal terms used in PAF Act."
+},
+{
+q: "The students will be able to define different legal terms used in:",
+options: ["Pakistan Army Act", "Navy Act", "PAF Act", "Civil Law"],
+answer: 2,
+exp: "These legal terms are specifically defined in the Pakistan Air Force Act."
+},
+
+// Active Service
+{
+q: "Active service means time during which a person is:",
+options: ["On leave", "In training", "Engaged in operations against an enemy", "Retired"],
+answer: 2,
+exp: "Active service includes the period when a person is engaged in operations against the enemy."
+},
+{
+q: "Active service includes when a person is attached to a force engaged in:",
+options: ["Training", "Sports", "Operations against enemy", "Leave duty"],
+answer: 2,
+exp: "If a person is attached to a force fighting or operating against the enemy, it is active service."
+},
+{
+q: "Active service includes Air Force operations in a country:",
+options: ["Friendly country", "Occupied by enemy", "Neutral country", "Training country"],
+answer: 1,
+exp: "If operations are conducted in a place occupied fully or partially by enemy, it is active service."
+},
+{
+q: "Active service includes when force is in military occupation of:",
+options: ["Pakistan", "Foreign country", "Training area", "Airbase"],
+answer: 1,
+exp: "Military occupation of any foreign country is also considered active service."
+},
+
+// Aircraft
+{
+q: "Aircraft includes:",
+options: ["Aeroplanes", "Balloons", "Gliders", "All of these"],
+answer: 3,
+exp: "Aircraft includes aeroplanes, balloons, kite balloons, airships, gliders and other flying machines."
+},
+{
+q: "Aircraft also includes machines used for:",
+options: ["Driving", "Sailing", "Flying", "Swimming"],
+answer: 2,
+exp: "Any machine used for flying is considered aircraft."
+},
+
+// Aircraft Material
+{
+q: "Aircraft material includes engines, fittings, guns and:",
+options: ["Clothes", "Gear", "Books", "Food"],
+answer: 1,
+exp: "Aircraft material includes engines, fittings, guns, gear, instruments and apparatus."
+},
+{
+q: "Aircraft material includes petrol and oil used for:",
+options: ["Cleaning", "Motive power", "Drinking", "Cooling only"],
+answer: 1,
+exp: "Petrol, oil and other substances used to produce motive power are included in aircraft material."
+},
+{
+q: "Aircraft material includes components and:",
+options: ["Buildings", "Accessories", "Uniforms", "Roads"],
+answer: 1,
+exp: "Aircraft material includes components and accessories of aircraft."
+},
+
+// Air Force
+{
+q: "Air Force includes Officers, Warrant Officers and:",
+options: ["Civilians", "Airmen", "Police", "Sailors"],
+answer: 1,
+exp: "Air Force consists of Officers, Warrant Officers and Airmen."
+},
+{
+q: "Air Force personnel are liable to render service:",
+options: ["Only in Pakistan", "Only in city", "In any part of the world", "Only in base"],
+answer: 2,
+exp: "Air Force personnel are liable to serve in any part of the world."
+},
+{
+q: "Air Force also includes PAF Reserves when called for:",
+options: ["Leave", "Training or service", "Holidays", "Sports"],
+answer: 1,
+exp: "PAF reserves become part of Air Force when called for training, exercise or active service."
+},
+
+// Air Force Custody
+{
+q: "Air Force custody means arrest or confinement according to:",
+options: ["Civil law", "Police rules", "Usages of service", "Court order only"],
+answer: 2,
+exp: "Air Force custody means arrest or confinement according to service customs and rules."
+},
+{
+q: "Air Force custody includes detention in:",
+options: ["School", "Office", "Civil prison", "Mess"],
+answer: 2,
+exp: "Air Force custody includes military custody and detention in civil prison."
+},
+
+// Air Force Law
+{
+q: "Air Force Law includes PAF Act 1953 and:",
+options: ["Army Act", "Navy Act", "PAF Rules 1957", "Civil Law"],
+answer: 2,
+exp: "Air Force Law includes PAF Act 1953, PAF Rules 1957 and usages of service."
+},
+{
+q: "Air Force Law also includes:",
+options: ["Civil rules", "Usages of service", "Police law", "Traffic law"],
+answer: 1,
+exp: "Air Force Law also includes service customs and usages."
+},
+
+// Air Signal
+{
+q: "Air signal is intended for guidance of:",
+options: ["Ships", "Vehicles", "Aircraft", "Tanks"],
+answer: 2,
+exp: "Air signals are used to guide aircraft."
+},
+{
+q: "Air signal may be given by flag, light or:",
+options: ["Radio only", "Wind indicator", "Telephone", "Letter"],
+answer: 1,
+exp: "Air signals may be given by flag, ground signal, light, wind indicator etc."
+},
+
+// Civil Offence
+{
+q: "Civil offence means offence triable by:",
+options: ["Military court", "Civil court", "Criminal court", "Police station"],
+answer: 2,
+exp: "Civil offence is any offence that can be tried by a criminal court."
+},
+
+// Commanding Officer
+{
+q: "Commanding Officer is officer prescribed for purpose of:",
+options: ["Training", "PAF Act provisions", "Sports", "Leave"],
+answer: 1,
+exp: "Commanding Officer is appointed for purposes of PAF Act provisions."
+},
+{
+q: "In absence of Commanding Officer, command is taken by:",
+options: ["Junior officer", "Any officer in command of unit", "Clerk", "Airman"],
+answer: 1,
+exp: "If CO is absent, the officer commanding the unit becomes Commanding Officer."
+},
+
+// Court Martial
+{
+q: "Court Martial means a court held under:",
+options: ["Army Act", "Civil Law", "PAF Act 1953", "Police Act"],
+answer: 2,
+exp: "Court Martial is a military court held under PAF Act 1953."
+},
+
+// Criminal Court
+{
+q: "Criminal court means court of ordinary criminal justice in:",
+options: ["Only Islamabad", "Only Punjab", "Any part of Pakistan", "Only Karachi"],
+answer: 2,
+exp: "Criminal court means any court of ordinary criminal justice in Pakistan."
+},
+
+// Enemy
+{
+q: "Enemy includes armed mutineers, rebels and:",
+options: ["Teachers", "Pirates", "Students", "Workers"],
+answer: 1,
+exp: "Enemy includes armed mutineers, rebels, rioters, pirates and persons in arms against forces."
+},
+{
+q: "Enemy includes any person in arms against whom duty is to act under:",
+options: ["Civil law", "Air Force law", "Traffic law", "School law"],
+answer: 1,
+exp: "Any person in arms against whom forces must act is considered enemy."
+},
+
+// Forces
+{
+q: "The Forces means regular Army, Navy and:",
+options: ["Police", "Rangers", "Air Force", "FIA"],
+answer: 2,
+exp: "The Forces include Army, Navy and Air Force."
+},
+
+// Government
+{
+q: "Government means Government of Pakistan and includes:",
+options: ["District Government", "Provincial Government", "Local Government only", "Army Government"],
+answer: 1,
+exp: "Government includes Federal and Provincial Governments."
+},
+
+// Judge Advocate General
+{
+q: "Judge Advocate General is appointed by:",
+options: ["Prime Minister", "President", "CAS", "Chief Justice"],
+answer: 2,
+exp: "Judge Advocate General is appointed by Chief of Air Staff."
+},
+{
+q: "Judge Advocate General gives advice on matters relating to:",
+options: ["Civil Law", "Air Force Law", "Traffic Law", "School Law"],
+answer: 1,
+exp: "JAG advises on legal matters related to Air Force Law."
+},
+
+// NCO
+{
+q: "Non-Commissioned Officer holds:",
+options: ["Commissioned rank", "Non-commissioned rank", "Civil rank", "Police rank"],
+answer: 1,
+exp: "Non-Commissioned Officer is a person holding non-commissioned rank."
+},
+
+// Notification
+{
+q: "Notification means notification published in:",
+options: ["Newspaper", "Book", "Official Gazette", "Magazine"],
+answer: 2,
+exp: "Notification means a notification published in official Gazette."
+},
+
+// Offence
+{
+q: "Offence means any act punishable under:",
+options: ["Civil law only", "PAF Act", "School rules", "Traffic rules"],
+answer: 1,
+exp: "Offence means any act or omission punishable under PAF Act."
+},
+{
+q: "Offence also includes:",
+options: ["Training offence", "Civil offence", "Minor mistake", "Warning"],
+answer: 1,
+exp: "Offence also includes civil offence."
+},
+
+// Officer
+{
+q: "Officer includes person commissioned in:",
+options: ["Police", "Pakistan Air Force", "School", "Bank"],
+answer: 1,
+exp: "Officer means a commissioned officer of Pakistan Air Force."
+},
+{
+q: "Officer does NOT include:",
+options: ["Junior Commissioned Officer", "Warrant Officer", "Non-Commissioned Officer", "All of these"],
+answer: 3,
+exp: "Officer does not include JCO, Warrant Officer or Non-Commissioned Officer."
+},
+
+// Prescribed
+{
+q: "Prescribed means prescribed by:",
+options: ["Army Rules", "Navy Rules", "PAF Act Rules 1957", "Civil Rules"],
+answer: 2,
+exp: "Prescribed means prescribed under PAF Act Rules 1957."
+},
+
+// Provost Marshal
+{
+q: "Provost Marshal is responsible to maintain:",
+options: ["Flying schedule", "Good order and discipline", "Training", "Mess"],
+answer: 1,
+exp: "Provost Marshal maintains discipline and prevents breaches of discipline."
+},
+
+// Superior Officer
+{
+q: "Superior Officer includes:",
+options: ["Airman", "Warrant Officer", "Civilian", "Clerk"],
+answer: 1,
+exp: "Superior officer includes Warrant Officer and Non-Commissioned Officer."
+},
+
+// Unit
+{
+q: "Unit includes any body of Officers and:",
+options: ["Civilians", "Airmen", "Students", "Police"],
+answer: 1,
+exp: "Unit includes body of Officers and Airmen."
+},
+{
+q: "Unit may be specified by:",
+options: ["Army Chief", "Navy Chief", "Federal Government", "Police"],
+answer: 2,
+exp: "Federal Government can specify any body as a unit."
+}
+
+];
+
+let current = 0;
+let score = 0;
+let answered = new Array(quiz.length).fill(false);
+
+function loadQuestion() {
+    document.getElementById("question").innerText = quiz[current].q;
+
+    document.getElementById("counter").innerText =
+        "Question " + (current + 1) + " / " + quiz.length;
+
+    document.getElementById("totalQ").innerText =
+        "Total Questions: " + quiz.length;
+
+    let optionsHtml = "";
+    quiz[current].options.forEach((opt, index) => {
+        optionsHtml += `<div class="option" onclick="checkAnswer(${index}, this)">${opt}</div>`;
+    });
+
+    document.getElementById("options").innerHTML = optionsHtml;
+    document.getElementById("explanation").style.display = "none";
+}
+
+function checkAnswer(index, element) {
+    let correct = quiz[current].answer;
+    let options = document.querySelectorAll(".option");
+
+    options.forEach(opt => opt.style.pointerEvents = "none");
+
+    if(index == correct) {
+        element.classList.add("correct");
+
+        if(!answered[current]) {
+            score++;
+            answered[current] = true;
+        }
+
+    } else {
+        element.classList.add("wrong");
+        options[correct].classList.add("correct");
+    }
+
+    document.getElementById("explanation").innerText = quiz[current].exp;
+    document.getElementById("explanation").style.display = "block";
+}
+
+function nextQuestion() {
+    if(current < quiz.length - 1) {
+        current++;
+        loadQuestion();
+    }
+}
+
+function prevQuestion() {
+    if(current > 0) {
+        current--;
+        loadQuestion();
+    }
+}
+
+function submitQuiz() {
+    document.querySelector(".quiz-container").innerHTML = `
+        <h2>Quiz Finished</h2>
+        <h3>Total Questions: ${quiz.length}</h3>
+        <h3>Your Score: ${score}</h3>
+        <h3>Wrong Answers: ${quiz.length - score}</h3>
+        <h3>Percentage: ${((score/quiz.length)*100).toFixed(2)}%</h3>
+    `;
+}
+
+loadQuestion();
+
+
+// Timer
+let totalTime = (quiz.length * 60) + (10 * 60);
+
+function startTimer() {
+    let timer = setInterval(function() {
+        let minutes = Math.floor(totalTime / 60);
+        let seconds = totalTime % 60;
+
+        document.getElementById("timer").innerText =
+            "Time: " + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+
+        totalTime--;
+
+        if (totalTime < 0) {
+            clearInterval(timer);
+            submitQuiz();
+        }
+    }, 1000);
+}
+
+startTimer();
+
+</script>
+
+</body>
+</html>
